@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quadraam Awareness & DPO Leerapp</title>
+  <meta name="description" content="Quadraam leerapp voor awareness, datalekken, DPIA, verwerkersovereenkomsten en DPO-bijscholing." />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --quadraam: #f28c18;
+      --quadraam-dark: #d97500;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --bg: #f7f8fa;
+      --card: #ffffff;
+      --success: #116d3b;
+      --danger: #b42318;
+      --info: #1d4ed8;
+      --shadow: 0 10px 28px rgba(17, 24, 39, 0.08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #fff 0%, #f7f8fa 100%);
+    }
+    .wrap {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+      background: rgba(255,255,255,.92);
+      border-bottom: 1px solid rgba(229,231,235,.9);
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .brand img {
+      width: 140px;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.08);
+    }
+    .brand-copy h1 {
+      margin: 0;
+      font-size: 1.06rem;
+      line-height: 1.2;
+    }
+    .brand-copy p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: .93rem;
+    }
+    .progress-shell {
+      width: min(320px, 42vw);
+      min-width: 180px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: .9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-bar {
+      height: 12px;
+      background: #eef1f4;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #e6e9ef;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--quadraam), var(--quadraam-dark));
+      transition: width .3s ease;
+    }
+    main { padding: 28px 0 56px; }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr .95fr;
+      gap: 22px;
+      align-items: stretch;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .hero-panel { padding: 28px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff4e5;
+      color: #8d5200;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: .88rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 12px; font-size: 2rem; line-height: 1.1; }
+    .hero p, .card p { line-height: 1.58; }
+    .lead { color: #374151; font-size: 1.03rem; margin-bottom: 18px; }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0 22px;
+    }
+    .pill {
+      border: 1px solid #fde2bf;
+      background: #fff9f2;
+      color: #8d5200;
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-size: .92rem;
+      font-weight: 700;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(180deg, var(--quadraam), var(--quadraam-dark));
+      color: white;
+      box-shadow: 0 10px 20px rgba(242, 140, 24, .22);
+    }
+    .btn-secondary { background: #f3f4f6; color: var(--ink); }
+    .btn-ghost { background: white; border: 1px solid var(--line); color: var(--ink); }
+    .hero-visual { padding: 18px; display: flex; align-items: center; justify-content: center; }
+    .hero-visual svg { width: 100%; height: auto; max-height: 360px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+    .section { padding: 22px; }
+    .section h3 { margin: 0 0 10px; font-size: 1.25rem; }
+    .mini-list { display: grid; gap: 12px; margin-top: 14px; }
+    .mini-item {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fcfcfd;
+    }
+    .mini-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: #fff4e5; display: grid; place-items: center;
+      font-weight: 800; color: #8d5200;
+    }
+    .route-grid, .overview-grid, .case-grid, .quiz-grid {
+      display: grid;
+      gap: 18px;
+    }
+    .route-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .overview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .case-grid, .quiz-grid { grid-template-columns: 1fr; }
+    .route-card {
+      padding: 22px;
+      border: 2px solid transparent;
+      transition: border-color .2s ease, transform .2s ease;
+    }
+    .route-card.active { border-color: var(--quadraam); }
+    .route-card h4 { margin: 0 0 10px; font-size: 1.2rem; }
+    .route-card .tag {
+      display: inline-block; margin-bottom: 12px; padding: 6px 10px;
+      border-radius: 999px; background: #f9fafb; color: var(--muted); font-size: .85rem; font-weight: 700;
+      border: 1px solid var(--line);
+    }
+    .overview-card, .case-card, .quiz-card, .result-card {
+      padding: 20px;
+    }
+    .overview-card h4, .case-card h4, .quiz-card h4, .result-card h4 {
+      margin: 0 0 10px; font-size: 1.1rem;
+    }
+    .muted { color: var(--muted); }
+    .status-box {
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fbfdff;
+      margin-top: 14px;
+    }
+    .status-box strong { display: block; margin-bottom: 8px; }
+    .case-head {
+      display: flex; gap: 14px; align-items: center; margin-bottom: 10px;
+    }
+    .case-illustration {
+      width: 72px; height: 72px; border-radius: 18px; flex: 0 0 72px;
+      background: #fff4e5; display: grid; place-items: center; overflow: hidden;
+    }
+    .case-illustration svg { width: 54px; height: 54px; }
+    .options { display: grid; gap: 10px; margin-top: 16px; }
+    .option {
+      width: 100%; text-align: left; background: white;
+      border: 1px solid var(--line); padding: 14px 15px; border-radius: 14px; font-weight: 600;
+    }
+    .option:hover { border-color: var(--quadraam); }
+    .option.correct { border-color: #7dd3a8; background: #f0fff6; }
+    .option.wrong { border-color: #f5a8a8; background: #fff6f6; }
+    .feedback {
+      margin-top: 14px; padding: 14px 15px; border-radius: 14px; display: none;
+      line-height: 1.55;
+    }
+    .feedback.show { display: block; }
+    .feedback.good { background: #f0fff6; border: 1px solid #b7ebcb; }
+    .feedback.bad { background: #fff6f6; border: 1px solid #f5c2c2; }
+    .feedback.info { background: #f5f8ff; border: 1px solid #cfe0ff; }
+    .question {
+      margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line);
+    }
+    .question:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+    .choices { display: grid; gap: 10px; margin-top: 12px; }
+    .choice {
+      display: flex; gap: 12px; align-items: start;
+      border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: white;
+    }
+    .choice input { margin-top: 3px; }
+    .result-stats {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 18px 0;
+    }
+    .stat {
+      padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fcfcfd;
+    }
+    .stat .num { font-size: 1.8rem; font-weight: 800; }
+    .stat .lbl { margin-top: 4px; color: var(--muted); font-size: .92rem; }
+    .pass {
+      color: var(--success); font-weight: 800;
+    }
+    .fail {
+      color: var(--danger); font-weight: 800;
+    }
+    .note {
+      padding: 14px 15px; border-radius: 14px; background: #fff9f2; border: 1px solid #fde2bf; margin-top: 14px;
+    }
+    .input-row {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 16px;
+    }
+    .field { flex: 1 1 280px; }
+    label { display: block; margin-bottom: 8px; font-weight: 700; }
+    input[type="text"] {
+      width: 100%; padding: 13px 14px; border: 1px solid #d1d5db; border-radius: 12px; font-size: 1rem;
+    }
+    .hidden { display: none !important; }
+    footer {
+      padding: 18px 0 0; color: var(--muted); font-size: .92rem;
+    }
+    @media (max-width: 940px) {
+      .hero, .grid-2, .route-grid, .overview-grid, .result-stats { grid-template-columns: 1fr; }
+      .topbar { align-items: start; flex-direction: column; }
+      .progress-shell { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <img alt="Quadraam logo" src="data:image/png;base64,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" />
+        <div class="brand-copy">
+          <h1>Quadraam Awareness & DPO Leerapp</h1>
+          <p>Voor medewerkers, nieuwe DPO’ers en bijscholing van bestaande DPO’ers</p>
+        </div>
+      </div>
+      <div class="progress-shell">
+        <div class="progress-meta">
+          <span>Voortgang</span>
+          <span id="progressLabel">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="card hero-panel">
+        <div class="eyebrow">Bewust handelen met leerlinggegevens</div>
+        <h2>Leerapp voor awareness, melden, DPIA en verwerkersovereenkomsten</h2>
+        <p class="lead">Deze app helpt medewerkers en DPO’ers om risico’s sneller te herkennen, juist te handelen en binnen Quadraam de juiste route te volgen. De inhoud is serieus, praktisch en direct toepasbaar in school en kantoor.</p>
+        <div class="pill-row">
+          <span class="pill">2 routes</span>
+          <span class="pill">5 realistische casussen</span>
+          <span class="pill">Interactieve kennischeck</span>
+          <span class="pill">Certificaat vanaf 80%</span>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" onclick="scrollToSection('routes')">Start de leerapp</button>
+          <button class="btn-secondary" onclick="scrollToSection('overzicht')">Bekijk inhoud</button>
+        </div>
+      </div>
+      <div class="card hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 520 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="34" y="40" width="452" height="280" rx="28" fill="#FFF9F2" stroke="#F6D5A3"/>
+          <rect x="70" y="76" width="180" height="118" rx="16" fill="#FFFFFF" stroke="#E5E7EB"/>
+          <rect x="96" y="104" width="126" height="16" rx="8" fill="#F28C18" opacity=".92"/>
+          <rect x="96" y="130" width="94" height="12" rx="6" fill="#D1D5DB"/>
+          <rect x="96" y="150" width="110" height="12" rx="6" fill="#E5E7EB"/>
+          <circle cx="338" cy="112" r="48" fill="#FFFFFF" stroke="#E5E7EB"/>
+          <path d="M338 86c16.6 0 30 13.4 30 30s-13.4 30-30 30-30-13.4-30-30 13.4-30 30-30Z" fill="#FFF4E5" stroke="#F28C18"/>
+          <path d="M332 121l-10-10 6-6 4 4 21-21 6 6-27 27Z" fill="#D97500"/>
+          <rect x="284" y="190" width="156" height="96" rx="18" fill="#FFFFFF" stroke="#E5E7EB"/>
+          <rect x="300" y="210" width="74" height="12" rx="6" fill="#F28C18" opacity=".85"/>
+          <rect x="300" y="232" width="102" height="11" rx="5.5" fill="#E5E7EB"/>
+          <rect x="300" y="252" width="88" height="11" rx="5.5" fill="#E5E7EB"/>
+          <rect x="72" y="214" width="178" height="72" rx="18" fill="#FFFFFF" stroke="#E5E7EB"/>
+          <rect x="92" y="232" width="52" height="12" rx="6" fill="#E5E7EB"/>
+          <rect x="92" y="254" width="112" height="11" rx="5.5" fill="#E5E7EB"/>
+          <path d="M174 226h42v42h-42z" fill="#FFF4E5" stroke="#F28C18" rx="10"/>
+          <path d="M193 233c8.284 0 15 6.716 15 15v11h-30v-11c0-8.284 6.716-15 15-15Z" fill="#F28C18" opacity=".9"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card section">
+        <h3>Wat leert een medewerker?</h3>
+        <p class="muted">De medewerkersroute traint herkenning, basisverantwoordelijkheid en directe actie. De route is korter en praktisch.</p>
+        <div class="mini-list">
+          <div class="mini-item"><div class="mini-icon">1</div><div><strong>Awareness in de praktijk</strong><br>Niet laten slingeren. Niet laten openstaan. Niet meenemen zonder reden.</div></div>
+          <div class="mini-item"><div class="mini-icon">2</div><div><strong>Datalekken herkennen</strong><br>Een USB-stick in de auto, papieren op een bureau of een laptop zonder toezicht kan al een incident zijn.</div></div>
+          <div class="mini-item"><div class="mini-icon">3</div><div><strong>Quadraam-meldroute</strong><br>Melden via AFAS tegel ‘lek melden’ of direct contact met de FG.</div></div>
+        </div>
+      </div>
+      <div class="card section">
+        <h3>Wat leert een DPO’er?</h3>
+        <p class="muted">De DPO-route gaat dieper in op beoordeling, afweging, documentatie en vervolgacties.</p>
+        <div class="mini-list">
+          <div class="mini-item"><div class="mini-icon">A</div><div><strong>DPIA</strong><br>Wanneer nodig, waarom nodig en welke signalen direct aandacht vragen.</div></div>
+          <div class="mini-item"><div class="mini-icon">B</div><div><strong>Verwerkersovereenkomst</strong><br>Wanneer verplicht en welke situaties eerst moeten worden uitgezocht.</div></div>
+          <div class="mini-item"><div class="mini-icon">C</div><div><strong>Twijfelprotocol</strong><br>Eerst veiligstellen, beperken, melden, beschrijven en laten beoordelen.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="routes" class="card section">
+      <h3>Kies een route</h3>
+      <p class="muted">Selecteer de route die past bij de deelnemer. De route bepaalt de kennischeck en de toon van de feedback. De vijf casussen blijven gelijk, omdat elke medewerker binnen Quadraam basisawareness moet beheersen.</p>
+      <div class="route-grid" id="routeGrid"></div>
+      <div class="actions">
+        <button class="btn-primary" id="confirmRouteBtn">Bevestig route</button>
+      </div>
+    </section>
+
+    <section id="overzicht" class="card section hidden">
+      <h3>Route-overzicht</h3>
+      <p class="muted" id="routeSummary"></p>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </section>
+
+    <section id="casesSection" class="card section hidden">
+      <h3>Casussen</h3>
+      <p class="muted">Lees elke situatie, kies de beste eerste stap en leer van de feedback. Deze casussen zijn bewust realistisch en komen dicht bij de dagelijkse praktijk van school, administratie en ICT.</p>
+      <div class="case-grid" id="casesGrid"></div>
+      <div class="actions">
+        <button class="btn-primary" id="toQuizBtn">Verder naar kennischeck</button>
+      </div>
+    </section>
+
+    <section id="quizSection" class="card section hidden">
+      <h3>Kennischeck</h3>
+      <p class="muted">Beantwoord alle vragen. Voor het certificaat is minimaal 80% nodig.</p>
+      <div class="quiz-grid" id="quizGrid"></div>
+      <div class="actions">
+        <button class="btn-primary" id="submitQuizBtn">Beoordeel resultaat</button>
+      </div>
+    </section>
+
+    <section id="resultsSection" class="card section hidden">
+      <h3>Eindresultaat</h3>
+      <div class="result-card">
+        <div id="resultHeadline"></div>
+        <div class="result-stats">
+          <div class="stat"><div class="num" id="scorePct">0%</div><div class="lbl">Score</div></div>
+          <div class="stat"><div class="num" id="scoreGood">0</div><div class="lbl">Goed</div></div>
+          <div class="stat"><div class="num" id="scoreTotal">0</div><div class="lbl">Totaal</div></div>
+          <div class="stat"><div class="num" id="scoreRoute">-</div><div class="lbl">Route</div></div>
+        </div>
+        <div class="status-box" id="resultAdvice"></div>
+        <div class="input-row" id="certificateFields">
+          <div class="field">
+            <label for="participantName">Naam deelnemer</label>
+            <input type="text" id="participantName" placeholder="Vul de volledige naam in" />
+          </div>
+          <button class="btn-primary" id="downloadCertBtn">Download certificaat als PDF</button>
+        </div>
+        <div class="note" id="resultNote"></div>
+        <div class="actions">
+          <button class="btn-secondary" onclick="window.scrollTo({top:0, behavior:'smooth'})">Terug naar boven</button>
+          <button class="btn-ghost" onclick="restartApp()">Opnieuw starten</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Alleen voor intern gebruik binnen Quadraam. Deze app ondersteunt awareness, scholing en gesprek. De uiteindelijke beoordeling van incidenten en meldplicht blijft een taak voor de daarvoor aangewezen functionarissen.
+    </footer>
+  </main>
+
+  <script>
+    const routes = {
+      medewerker: {
+        title: 'Medewerkersroute',
+        tag: 'Lichte route voor docenten en medewerkers',
+        summary: 'Deze route richt zich op dagelijkse veiligheid, herkennen van risico’s, juist melden en zorgvuldig omgaan met leerlinggegevens. De vragen blijven praktisch en direct toepasbaar.',
+        overview: [
+          { title: 'Awareness', text: 'Werkplek, laptop, papieren dossiers, USB-sticks en schermvergrendeling.' },
+          { title: 'Datalek melden', text: 'Snelle herkenning van incidenten en de juiste meldroute binnen Quadraam.' },
+          { title: 'Handelen bij twijfel', text: 'Niet zelf bagatelliseren. Eerst veiligstellen, melden en beschrijven.' }
+        ],
+        questions: [
+          {
+            q: 'Wat is de beste eerste gedachte bij awareness?',
+            options: ['Zolang niets is gedeeld, is er geen risico', 'Ik voorkom dat onbevoegden gegevens kunnen zien, meenemen of kwijtraken', 'Alleen ICT is verantwoordelijk voor veiligheid', 'Papieren gegevens vallen niet onder de AVG'],
+            answer: 1
+          },
+          {
+            q: 'Een laptop met leerlinggegevens staat open in een leeg lokaal. Wat doe je eerst?',
+            options: ['Even laten staan, de docent komt zo terug', 'Een foto maken als bewijs', 'Scherm afsluiten of apparaat veiligstellen en de situatie melden', 'Wachten tot iemand anders het ziet'],
+            answer: 2
+          },
+          {
+            q: 'Waar meld je binnen Quadraam in elk geval een mogelijk datalek?',
+            options: ['In Teams bij collega’s', 'Via AFAS bij de tegel “lek melden” of direct bij de FG', 'Alleen mondeling aan de teamleider', 'Pas na een week als het echt ernstig blijkt'],
+            answer: 1
+          },
+          {
+            q: 'Wat hoort bij goed bureaubeheer?',
+            options: ['Gegevens zichtbaar laten liggen als je later terugkomt', 'Leerlinglijsten afdekken of opbergen wanneer je wegloopt', 'Wachtwoorden op een geel briefje noteren', 'Een USB-stick met namen in de auto laten liggen'],
+            answer: 1
+          },
+          {
+            q: 'Wanneer meld je twijfel?',
+            options: ['Alleen als de schade al groot is', 'Alleen als ouders bellen', 'Zo snel mogelijk, juist ook bij twijfel', 'Pas nadat je alle details zeker weet'],
+            answer: 2
+          },
+          {
+            q: 'Wat is een passend eerste doel na een incident?',
+            options: ['Voorkomen dat het groter wordt', 'Direct schuld aanwijzen', 'Het stilhouden', 'Zelf bepalen dat melden niet nodig is'],
+            answer: 0
+          },
+          {
+            q: 'Welke situatie is het meest risicovol?',
+            options: ['Een vergrendelde laptop in een afgesloten kast', 'Een geanonimiseerde oefenlijst', 'Een USB-stick met leerlinggegevens in een auto', 'Een lege map zonder inhoud'],
+            answer: 2
+          },
+          {
+            q: 'Wat beschrijf je in een melding?',
+            options: ['Wat is gebeurd en welke actie je al hebt ondernomen', 'Alleen je eigen mening', 'Alleen de naam van een collega', 'Niets, want de FG zoekt het uit'],
+            answer: 0
+          }
+        ]
+      },
+      dpo: {
+        title: 'DPO-route',
+        tag: 'Verdieping en bijscholing voor DPO’ers',
+        summary: 'Deze route gaat verder dan signaleren. De deelnemer moet kunnen duiden, afwegen, opvolgen en weten wanneer DPIA of verwerkersovereenkomst aan de orde is.',
+        overview: [
+          { title: 'Awareness + governance', text: 'Niet alleen gedrag, maar ook borging, documentatie en opvolging.' },
+          { title: 'DPIA', text: 'Signaleren wanneer verwerking hoog risico geeft of nieuwe technologie inzet.' },
+          { title: 'Verwerkersovereenkomst', text: 'Controleren of een externe partij in opdracht persoonsgegevens verwerkt.' }
+        ],
+        questions: [
+          {
+            q: 'Wanneer denk je als DPO’er direct aan een DPIA?',
+            options: ['Bij een verwerking met mogelijk hoog privacyrisico of nieuwe technologie', 'Alleen bij papieren dossiers', 'Pas nadat een leverancier is gekozen', 'Nooit binnen onderwijs'],
+            answer: 0
+          },
+          {
+            q: 'Wat is bij twijfel over een incident de beste eerste lijn?',
+            options: ['Eerst bagatelliseren om onrust te voorkomen', 'Veiligstellen, feiten vastleggen, melden en laten beoordelen', 'Pas melden als ouders erachter komen', 'Wachten op een volledig juridisch advies'],
+            answer: 1
+          },
+          {
+            q: 'Wanneer is een verwerkersovereenkomst in beeld?',
+            options: ['Wanneer een externe partij in opdracht persoonsgegevens verwerkt', 'Alleen bij gratis software', 'Alleen wanneer er beelden worden gemaakt', 'Alleen als de school data verkoopt'],
+            answer: 0
+          },
+          {
+            q: 'Wat is de rol van de FG bij een mogelijke lekmelding?',
+            options: ['Incidenten formeel beoordelen en vervolg bewaken', 'Technisch alle laptops repareren', 'Lesroosters aanpassen', 'Leveranciers contracteren'],
+            answer: 0
+          },
+          {
+            q: 'Waarom is awareness voor DPO’ers meer dan gedrag?',
+            options: ['Omdat ook processen, rollen en bewijs van handelen tellen', 'Omdat een DPO’er alle meldingen zelf oplost', 'Omdat docenten geen rol hebben', 'Omdat alleen ICT-beheer telt'],
+            answer: 0
+          },
+          {
+            q: 'Wat hoort niet bij een goede eerste incidentbeschrijving?',
+            options: ['Wat is gebeurd', 'Welke gegevens mogelijk betroffen zijn', 'Welke eerste maatregelen zijn genomen', 'Persoonlijke aannames zonder feiten'],
+            answer: 3
+          },
+          {
+            q: 'Een nieuwe app verwerkt structureel leerlinggedrag en combineert meerdere databronnen. Wat is een logisch aandachtspunt?',
+            options: ['Meteen uitrollen zonder analyse', 'DPIA en doelbinding beoordelen', 'Alleen kijken naar de prijs', 'Alleen kijken of collega’s het handig vinden'],
+            answer: 1
+          },
+          {
+            q: 'Wat is de beste houding bij onzekerheid over meldplicht?',
+            options: ['Niet melden om reputatieschade te voorkomen', 'Zoeken naar bevestiging dat het niets is', 'Opschalen en laten toetsen', 'Alleen intern bespreken zonder vastlegging'],
+            answer: 2
+          },
+          {
+            q: 'Wat weegt zwaar bij awareness in school?',
+            options: ['Toegankelijkheid én zorgvuldigheid', 'Alleen snelheid', 'Alleen gemak', 'Alleen technische beveiliging'],
+            answer: 0
+          },
+          {
+            q: 'Wanneer moet een DPO’er extra alert zijn op een verwerkersovereenkomst?',
+            options: ['Bij inzet van een externe cloud- of softwareleverancier met leerlinggegevens', 'Alleen bij printers', 'Nooit bij educatieve software', 'Alleen als een docent daarom vraagt'],
+            answer: 0
+          }
+        ]
+      }
+    };
+
+    const cases = [
+      {
+        title: 'Open laptop in lokaal',
+        situation: 'Na de pauze loop je een leeg lokaal binnen. Op het bureau staat een open laptop met een leerlingvolgsysteem in beeld. Er ligt ook een geprinte absentielijst naast.',
+        question: 'Wat is hier de beste eerste actie?',
+        options: [
+          'Niets doen. De eigenaar komt waarschijnlijk zo terug.',
+          'De laptop afsluiten of veiligstellen, de papieren opruimen en het incident melden.',
+          'Alleen de absentielijst omdraaien en verder niets doen.',
+          'Een foto maken voor later en de situatie laten staan.'
+        ],
+        answer: 1,
+        good: 'Goed. Je beperkt direct het risico. Daarna meld je wat je aantrof en welke maatregel je hebt genomen. Dat past bij awareness én incidentbeheersing.',
+        bad: 'Niet goed. De kern is direct risico beperken. Open toegang tot persoonsgegevens kan al leiden tot een incident of datalek. Eerst veiligstellen, daarna melden.',
+        visual: 'laptop'
+      },
+      {
+        title: 'USB-stick in auto',
+        situation: 'Een medewerker ontdekt thuis dat er nog een USB-stick met leerlinggegevens in de auto ligt. De auto stond een middag geparkeerd op een openbare plek.',
+        question: 'Welke reactie past het best?',
+        options: [
+          'Geen probleem. De stick ligt nog in de auto.',
+          'De stick ophalen en verder zwijgen om onrust te voorkomen.',
+          'Het beschouwen als mogelijk incident, situatie beschrijven en melden via AFAS of FG.',
+          'Alleen de bestuurder aanspreken en het intern houden.'
+        ],
+        answer: 2,
+        good: 'Goed. Dit is precies het soort situatie dat awareness zichtbaar maakt. Ook als de stick niet kwijt is, was er mogelijk onbevoegde toegang of verliesrisico. Melden dus.',
+        bad: 'Niet goed. Dat de stick nog gevonden is, maakt het risico niet automatisch nul. De juiste route is melden, beschrijven en laten beoordelen.',
+        visual: 'usb'
+      },
+      {
+        title: 'Nieuwe onderwijsapp',
+        situation: 'Een team wil snel starten met een nieuwe app die leerlingprestaties analyseert, foto’s verwerkt en rapportages maakt in de cloud. De leverancier zegt dat privacy “wel goed zit”.',
+        question: 'Wat is voor een DPO’er of verantwoordelijke een logisch aandachtspunt?',
+        options: [
+          'Direct starten, want de leverancier zegt dat het goed zit.',
+          'Nagaan of een verwerkersovereenkomst nodig is en of een DPIA aan de orde kan zijn.',
+          'Alleen kijken of de app goedkoop is.',
+          'Alleen toestemming vragen aan een docententeam.'
+        ],
+        answer: 1,
+        good: 'Goed. Bij nieuwe software met persoonsgegevens kijk je niet alleen naar gebruiksgemak. Je toetst onder meer rollen, gegevensstromen, verwerkersovereenkomst en mogelijk DPIA.',
+        bad: 'Niet goed. Een leverancier die zegt dat alles in orde is, is geen vervanging voor eigen toetsing. Juist hier moet je zorgvuldig vooraf beoordelen.',
+        visual: 'cloud'
+      },
+      {
+        title: 'Papieren dossier op bureau',
+        situation: 'Aan het eind van de dag ligt op een onbeheerd bureau een papieren dossier met namen, verslagen en ondersteuningsinformatie van leerlingen. Schoonmaak en bezoekers lopen nog door het gebouw.',
+        question: 'Wat is de beste handelwijze?',
+        options: [
+          'Papier valt minder zwaar dan digitale gegevens, dus laten liggen.',
+          'Dossier veilig opbergen en de situatie melden of terugkoppelen volgens de route.',
+          'Alleen een briefje achterlaten voor de collega.',
+          'Het dossier meenemen naar huis zodat het veilig is.'
+        ],
+        answer: 1,
+        good: 'Goed. Ook papieren gegevens vallen onder zorgvuldige omgang. Awareness gaat over gedrag, zichtbaarheid en risico op inzage door onbevoegden.',
+        bad: 'Niet goed. Papieren gegevens vallen net zo goed onder privacybescherming. Veilig opbergen en de situatie melden is hier passend.',
+        visual: 'paper'
+      },
+      {
+        title: 'Mail naar verkeerde ontvanger',
+        situation: 'Een collega merkt dat een e-mail met leerlinginformatie naar een verkeerde externe ontvanger is gestuurd. De ontvanger heeft nog niet gereageerd.',
+        question: 'Wat is hier de beste eerste stap?',
+        options: [
+          'Afwachten of de ontvanger misschien niets doet.',
+          'Direct proberen schade te beperken, feiten vastleggen en melden via de Quadraam-route.',
+          'Alleen de mail uit de verzonden items verwijderen.',
+          'Het incident stilhouden als de ontvanger betrouwbaar lijkt.'
+        ],
+        answer: 1,
+        good: 'Goed. Snel handelen is belangrijk. Beperk het risico waar mogelijk, leg vast wat gebeurde en meld het zodat beoordeling en vervolg op tijd kunnen plaatsvinden.',
+        bad: 'Niet goed. Wachten of stilhouden vergroot het risico. De juiste aanpak is beperken, vastleggen en melden.',
+        visual: 'mail'
+      }
+    ];
+
+    let selectedRoute = 'medewerker';
+    let caseCorrect = 0;
+    let quizScore = 0;
+    let finalScore = 0;
+    let appProgress = 0;
+
+    function setProgress(pct) {
+      appProgress = pct;
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressLabel').textContent = pct + '%';
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderRoutes() {
+      const grid = document.getElementById('routeGrid');
+      grid.innerHTML = Object.entries(routes).map(([key, route]) => `
+        <div class="card route-card ${key === selectedRoute ? 'active' : ''}" data-route="${key}">
+          <div class="tag">${route.tag}</div>
+          <h4>${route.title}</h4>
+          <p>${route.summary}</p>
+        </div>
+      `).join('');
+      document.querySelectorAll('.route-card').forEach(card => {
+        card.addEventListener('click', () => {
+          selectedRoute = card.dataset.route;
+          renderRoutes();
+        });
+      });
+    }
+
+    function renderOverview() {
+      const route = routes[selectedRoute];
+      document.getElementById('routeSummary').textContent = route.summary;
+      document.getElementById('overviewGrid').innerHTML = route.overview.map(item => `
+        <div class="card overview-card">
+          <h4>${item.title}</h4>
+          <p>${item.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function caseSvg(kind) {
+      const svgs = {
+        laptop: `<svg viewBox="0 0 64 64" fill="none"><rect x="12" y="16" width="40" height="26" rx="4" fill="#fff" stroke="#F28C18" stroke-width="2"/><rect x="18" y="22" width="28" height="14" rx="2" fill="#FFF4E5"/><path d="M8 46h48" stroke="#D97500" stroke-width="3" stroke-linecap="round"/></svg>`,
+        usb: `<svg viewBox="0 0 64 64" fill="none"><rect x="22" y="12" width="20" height="18" rx="4" fill="#fff" stroke="#F28C18" stroke-width="2"/><rect x="18" y="30" width="28" height="22" rx="6" fill="#FFF4E5" stroke="#F28C18" stroke-width="2"/><path d="M28 18h2m4 0h2" stroke="#D97500" stroke-width="3" stroke-linecap="round"/></svg>`,
+        cloud: `<svg viewBox="0 0 64 64" fill="none"><path d="M22 46h22c7 0 12-4.5 12-10.5S51 25 44.5 25c-1.2-7.1-7-11-13-11-7 0-12.4 4.4-13.6 10.8C12 25.2 8 29.2 8 34c0 6.6 5.7 12 14 12Z" fill="#fff" stroke="#F28C18" stroke-width="2"/><path d="M25 39l7-7 7 7" stroke="#D97500" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 32v16" stroke="#D97500" stroke-width="3" stroke-linecap="round"/></svg>`,
+        paper: `<svg viewBox="0 0 64 64" fill="none"><path d="M18 10h20l10 10v34H18V10Z" fill="#fff" stroke="#F28C18" stroke-width="2"/><path d="M38 10v10h10" stroke="#F28C18" stroke-width="2"/><path d="M24 30h18M24 38h16M24 46h12" stroke="#D97500" stroke-width="3" stroke-linecap="round"/></svg>`,
+        mail: `<svg viewBox="0 0 64 64" fill="none"><rect x="10" y="16" width="44" height="32" rx="6" fill="#fff" stroke="#F28C18" stroke-width="2"/><path d="M12 20l20 16 20-16" stroke="#D97500" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      };
+      return svgs[kind] || svgs.paper;
+    }
+
+    function renderCases() {
+      const grid = document.getElementById('casesGrid');
+      grid.innerHTML = cases.map((c, idx) => `
+        <div class="card case-card">
+          <div class="case-head">
+            <div class="case-illustration">${caseSvg(c.visual)}</div>
+            <div>
+              <h4>Casus ${idx + 1}: ${c.title}</h4>
+              <div class="muted">Realistische werksituatie binnen school of ondersteuning</div>
+            </div>
+          </div>
+          <p><strong>Situatie:</strong> ${c.situation}</p>
+          <p><strong>Vraag:</strong> ${c.question}</p>
+          <div class="options">
+            ${c.options.map((opt, optIdx) => `<button class="option" data-case="${idx}" data-option="${optIdx}">${opt}</button>`).join('')}
+          </div>
+          <div class="feedback info" id="fb-${idx}"></div>
+        </div>
+      `).join('');
+
+      const seenCases = new Set();
+      document.querySelectorAll('.option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const caseIndex = Number(btn.dataset.case);
+          const optionIndex = Number(btn.dataset.option);
+          const block = btn.closest('.case-card');
+          const allBtns = [...block.querySelectorAll('.option')];
+          const cfg = cases[caseIndex];
+          const fb = document.getElementById(`fb-${caseIndex}`);
+
+          allBtns.forEach(b => b.disabled = true);
+          allBtns.forEach((b, i) => {
+            if (i === cfg.answer) b.classList.add('correct');
+            if (i === optionIndex && i !== cfg.answer) b.classList.add('wrong');
+          });
+
+          if (optionIndex === cfg.answer && !seenCases.has(caseIndex)) {
+            caseCorrect += 1;
+            seenCases.add(caseIndex);
+          }
+
+          fb.className = `feedback show ${optionIndex === cfg.answer ? 'good' : 'bad'}`;
+          fb.innerHTML = `<strong>${optionIndex === cfg.answer ? 'Goed gekozen.' : 'Niet de beste keuze.'}</strong>${optionIndex === cfg.answer ? cfg.good : cfg.bad}`;
+
+          const answered = document.querySelectorAll('.feedback.show').length;
+          if (answered >= cases.length) setProgress(62);
+        });
+      });
+    }
+
+    function renderQuiz() {
+      const grid = document.getElementById('quizGrid');
+      const qs = routes[selectedRoute].questions;
+      grid.innerHTML = `
+        <div class="card quiz-card">
+          <h4>${routes[selectedRoute].title}</h4>
+          <p class="muted">Beantwoord ${qs.length} vragen. Kies per vraag één antwoord.</p>
+          ${qs.map((q, idx) => `
+            <div class="question">
+              <strong>${idx + 1}. ${q.q}</strong>
+              <div class="choices">
+                ${q.options.map((opt, optIdx) => `
+                  <label class="choice">
+                    <input type="radio" name="q${idx}" value="${optIdx}">
+                    <span>${opt}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function evaluateQuiz() {
+      const qs = routes[selectedRoute].questions;
+      let correct = 0;
+      let answered = 0;
+      qs.forEach((q, idx) => {
+        const checked = document.querySelector(`input[name="q${idx}"]:checked`);
+        if (checked) {
+          answered += 1;
+          if (Number(checked.value) === q.answer) correct += 1;
+        }
+      });
+      if (answered < qs.length) {
+        alert('Beantwoord eerst alle vragen.');
+        return;
+      }
+      quizScore = correct;
+      const totalItems = qs.length + cases.length;
+      const goodItems = correct + caseCorrect;
+      finalScore = Math.round((goodItems / totalItems) * 100);
+      showResults(goodItems, totalItems);
+    }
+
+    function showResults(goodItems, totalItems) {
+      const passed = finalScore >= 80;
+      document.getElementById('resultsSection').classList.remove('hidden');
+      document.getElementById('scorePct').textContent = finalScore + '%';
+      document.getElementById('scoreGood').textContent = goodItems;
+      document.getElementById('scoreTotal').textContent = totalItems;
+      document.getElementById('scoreRoute').textContent = routes[selectedRoute].title.replace(' route','').replace('Route','');
+      document.getElementById('resultHeadline').innerHTML = passed
+        ? `<h4 class="pass">Met goed gevolg afgerond</h4><p>De deelnemer behaalde minimaal 80% en komt in aanmerking voor een certificaat.</p>`
+        : `<h4 class="fail">Nog niet voldoende voor certificaat</h4><p>De deelnemer behaalde minder dan 80%. Herhalen is nodig voordat een certificaat kan worden uitgegeven.</p>`;
+      document.getElementById('resultAdvice').innerHTML = passed
+        ? `<strong>Beoordeling</strong>De deelnemer laat voldoende inzicht zien in awareness, meldroute en zorgvuldig handelen. Bij de DPO-route toont de deelnemer daarnaast basisinzicht in DPIA, verwerkersovereenkomst en rolverdeling.`
+        : `<strong>Advies</strong>Herhaal vooral de onderdelen awareness, directe eerste acties bij twijfel en de Quadraam-meldroute via AFAS of FG. Kijk daarna opnieuw naar de casussen en maak de kennischeck opnieuw.`;
+      document.getElementById('resultNote').innerHTML = passed
+        ? `Het certificaat bevat: naam deelnemer, datum, organisatie Quadraam en de tekst <strong>met goed gevolg afgerond</strong>.`
+        : `Zonder score van 80% of hoger blijft de knop zichtbaar, maar de app maakt geen certificaat aan.`;
+      document.getElementById('certificateFields').classList.toggle('hidden', !passed);
+      setProgress(100);
+      scrollToSection('resultsSection');
+    }
+
+    function formatDate() {
+      const d = new Date();
+      return d.toLocaleDateString('nl-NL', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    async function downloadCertificate() {
+      if (finalScore < 80) {
+        alert('Een certificaat is pas beschikbaar vanaf 80%.');
+        return;
+      }
+      const name = document.getElementById('participantName').value.trim();
+      if (!name) {
+        alert('Vul eerst de naam van de deelnemer in.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const orange = [242, 140, 24];
+      const dark = [31, 41, 55];
+      const muted = [107, 114, 128];
+
+      pdf.setFillColor(250, 250, 250);
+      pdf.rect(0, 0, pageW, pageH, 'F');
+      pdf.setDrawColor(...orange);
+      pdf.setLineWidth(3);
+      pdf.roundedRect(26, 26, pageW - 52, pageH - 52, 18, 18, 'S');
+
+      pdf.addImage('data:image/png;base64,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', 'PNG', 44, 40, 120, 37);
+
+      pdf.setTextColor(...orange);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(28);
+      pdf.text('Certificaat Awareness & DPO-basis', pageW / 2, 120, { align: 'center' });
+
+      pdf.setTextColor(...dark);
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(16);
+      pdf.text('Hiermee verklaart Quadraam dat', pageW / 2, 170, { align: 'center' });
+
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(24);
+      pdf.text(name, pageW / 2, 212, { align: 'center' });
+
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(16);
+      pdf.text('de leerapp heeft afgerond en met goed gevolg heeft voltooid.', pageW / 2, 248, { align: 'center' });
+
+      pdf.setDrawColor(230, 231, 235);
+      pdf.line(150, 286, pageW - 150, 286);
+
+      pdf.setFontSize(14);
+      pdf.text(`Organisatie: Quadraam`, 170, 330);
+      pdf.text(`Datum: ${formatDate()}`, 170, 358);
+      pdf.text(`Route: ${routes[selectedRoute].title}`, 170, 386);
+      pdf.text(`Score: ${finalScore}%`, 170, 414);
+
+      pdf.setTextColor(...muted);
+      pdf.setFontSize(11);
+      pdf.text('Dit certificaat is gegenereerd vanuit de interne Quadraam leerapp voor awareness en DPO-bijscholing.', pageW / 2, pageH - 56, { align: 'center' });
+
+      const safeName = name.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+      pdf.save(`quadraam-certificaat-${safeName || 'deelnemer'}.pdf`);
+    }
+
+    function restartApp() {
+      selectedRoute = 'medewerker';
+      caseCorrect = 0;
+      quizScore = 0;
+      finalScore = 0;
+      document.getElementById('participantName').value = '';
+      document.getElementById('overzicht').classList.add('hidden');
+      document.getElementById('casesSection').classList.add('hidden');
+      document.getElementById('quizSection').classList.add('hidden');
+      document.getElementById('resultsSection').classList.add('hidden');
+      renderRoutes();
+      setProgress(0);
+      scrollToSection('routes');
+    }
+
+    document.getElementById('confirmRouteBtn').addEventListener('click', () => {
+      renderOverview();
+      renderCases();
+      document.getElementById('overzicht').classList.remove('hidden');
+      document.getElementById('casesSection').classList.remove('hidden');
+      document.getElementById('quizSection').classList.add('hidden');
+      document.getElementById('resultsSection').classList.add('hidden');
+      setProgress(18);
+      scrollToSection('overzicht');
+    });
+
+    document.getElementById('toQuizBtn').addEventListener('click', () => {
+      const answeredCases = document.querySelectorAll('.feedback.show').length;
+      if (answeredCases < cases.length) {
+        alert('Werk eerst alle 5 casussen af.');
+        return;
+      }
+      renderQuiz();
+      document.getElementById('quizSection').classList.remove('hidden');
+      setProgress(72);
+      scrollToSection('quizSection');
+    });
+
+    document.getElementById('submitQuizBtn').addEventListener('click', evaluateQuiz);
+    document.getElementById('downloadCertBtn').addEventListener('click', downloadCertificate);
+
+    renderRoutes();
+    setProgress(0);
+  </script>
+</body>
+</html>
